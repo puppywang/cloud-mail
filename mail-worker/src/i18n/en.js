@@ -63,6 +63,9 @@ const en = {
 	publicTokenFail: 'Token validation failed',
 	notAdmin: 'The entered email is not an administrator email',
 	emailExistDatabase: 'Email already exists in the database',
+	cannotSudoSelf: 'Cannot sudo into the current user',
+	alreadyImpersonating: 'Already in sudo mode; exit sudo before switching again',
+	sudoActionForbidden: 'This sensitive action is disabled in sudo mode',
 	perms: {
 		"邮件": "Email",
 		"邮件发送": "Send Email",

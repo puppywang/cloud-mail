@@ -42,3 +42,8 @@ app.put('/user/restore', async (c) => {
 	await userService.restore(c, await c.req.json());
 	return c.json(result.ok());
 });
+
+app.post('/user/sudo', async (c) => {
+	const data = await userService.sudo(c, await c.req.json());
+	return c.json(result.ok(data));
+});

@@ -33,3 +33,7 @@ export function userRestSendCount(userId) {
 export function userRestore(userId,type) {
     return http.put('/user/restore', {userId,type})
 }
+
+export function userSudo(userId) {
+    return http.post('/user/sudo', {userId})
+}

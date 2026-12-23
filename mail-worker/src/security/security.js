@@ -44,6 +44,7 @@ const requirePerms = [
 	'/user/list',
 	'/user/resetSendCount',
 	'/user/add',
+	'/user/sudo',
 	'/regKey/add',
 	'/regKey/list',
 	'/regKey/delete',
@@ -80,6 +81,9 @@ const premKey = {
 	'reg-key:delete': ['/regKey/delete','/regKey/clearNotUse'],
 };
 
+const sudoAllowedMailboxPaths = ['/email/send', '/email/delete', '/account/list'];
+const sudoBlockedPaths = ['/my/delete', '/my/resetPassword'];
+
 app.use('*', async (c, next) => {
 
 	const path = c.req.path;
@@ -115,7 +119,52 @@ app.use('*', async (c, next) => {
 		throw new BizError(t('authExpired'), 401);
 	}
 
-	const { userId, token } = result;
+	const { userId, token, impersonatorUserId } = result;
+
+	if (impersonatorUserId) {
+		const adminAuthInfo = await c.env.kv.get(KvConst.AUTH_INFO + impersonatorUserId, { type: 'json' });
+
+		if (!adminAuthInfo || !Array.isArray(adminAuthInfo.tokens) || !adminAuthInfo.tokens.includes(token) || adminAuthInfo.user?.email !== c.env.admin) {
+			throw new BizError(t('authExpired'), 401);
+		}
+
+		const targetUser = await userService.selectById(c, userId);
+
+		if (!targetUser) {
+			throw new BizError(t('authExpired'), 401);
+		}
+
+		if (path.startsWith('/user/sudo')) {
+			throw new BizError(t('alreadyImpersonating'), 403);
+		}
+
+		if (sudoBlockedPaths.some(item => path.startsWith(item))) {
+			throw new BizError(t('sudoActionForbidden'), 403);
+		}
+
+		const permIndex = requirePerms.findIndex(item => {
+			return path.startsWith(item);
+		});
+
+		if (permIndex > -1) {
+			if (!sudoAllowedMailboxPaths.some(item => path.startsWith(item))) {
+				const permKeys = await permService.userPermKeys(c, targetUser.userId);
+				const userPaths = permKeyToPaths(permKeys);
+				const userPermIndex = userPaths.findIndex(item => {
+					return path.startsWith(item);
+				});
+				if (userPermIndex === -1) {
+					throw new BizError(t('unauthorized'), 403);
+				}
+			}
+		}
+
+		c.set('user', targetUser);
+		c.set('impersonator', adminAuthInfo.user);
+
+		return await next();
+	}
+
 	const authInfo = await c.env.kv.get(KvConst.AUTH_INFO + userId, { type: 'json' });
 
 	if (!authInfo) {

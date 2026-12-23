@@ -141,6 +141,11 @@
                 <el-button size="small" type="primary">{{ $t('action') }}</el-button>
                 <template #dropdown>
                   <el-dropdown-menu>
+                    <el-dropdown-item
+                        v-if="userStore.user.isAdmin && !userStore.user.impersonating && props.row.isDel !== 1 && props.row.userId !== userStore.user.userId"
+                        @click="sudoUser(props.row)">
+                      {{ $t('sudoLogin') }}
+                    </el-dropdown-item>
                     <el-dropdown-item @click="openSetPwd(props.row)">{{ $t('chgPwd') }}</el-dropdown-item>
                     <el-dropdown-item @click="openSetType(props.row)">{{ $t('perm') }}</el-dropdown-item>
                     <el-dropdown-item v-if="props.row.isDel !== 1" @click="setStatus(props.row)">
@@ -249,8 +254,9 @@ import {
   userSetStatus,
   userSetType,
   userAdd,
-  userRestSendCount, userRestore
+  userRestSendCount, userRestore, userSudo
 } from '@/request/user.js'
+import {enterSudo} from '@/utils/sudo.js'
 import {roleSelectUse} from "@/request/role.js";
 import {Icon} from "@iconify/vue";
 import loading from "@/components/loading/index.vue";
@@ -319,6 +325,7 @@ const setTypeShow = ref(false)
 const setPwdShow = ref(false)
 const pagerCount = ref(10)
 const settingLoading = ref(false)
+const sudoLoading = ref(false)
 const tableLoading = ref(true)
 const roleList = reactive([])
 const mySelect = ref({})
@@ -715,6 +722,18 @@ function openSetType(user) {
 function openSetPwd(user) {
   userForm.userId = user.userId
   setPwdShow.value = true
+}
+
+function sudoUser(user) {
+  if (sudoLoading.value) {
+    return
+  }
+  sudoLoading.value = true
+  userSudo(user.userId).then(data => {
+    enterSudo(data.token)
+  }).finally(() => {
+    sudoLoading.value = false
+  })
 }
 
 function refresh() {

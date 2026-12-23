@@ -117,6 +117,7 @@ import {Icon} from "@iconify/vue";
 import {cvtR2Url} from "@/utils/convert.js";
 import {loginUserInfo} from "@/request/my.js";
 import {permsToRouter} from "@/perm/perm.js";
+import {clearSudoAdminToken} from "@/utils/sudo.js";
 import {useI18n} from "vue-i18n";
 
 const {t} = useI18n();
@@ -230,6 +231,7 @@ const submit = () => {
 
   loginLoading.value = true
   login(email, form.password).then(async data => {
+    clearSudoAdminToken()
     localStorage.setItem('token', data.token)
     const user = await loginUserInfo();
     accountStore.currentAccountId = user.accountId;

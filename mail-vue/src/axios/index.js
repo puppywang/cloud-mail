@@ -2,6 +2,7 @@ import axios from "axios";
 import router from "@/router";
 import i18n from "@/i18n/index.js";
 import {useSettingStore} from "@/store/setting.js";
+import {hasSudoAdminToken, exitSudo} from "@/utils/sudo.js";
 
 let http = axios.create({
     baseURL: import.meta.env.VITE_BASE_URL
@@ -33,8 +34,12 @@ http.interceptors.response.use((res) => {
                     grouping: true,
                     repeatNum: -4,
                 })
-                localStorage.removeItem('token')
-                router.push('/login')
+                if (hasSudoAdminToken()) {
+                    exitSudo()
+                } else {
+                    localStorage.removeItem('token')
+                    router.push('/login')
+                }
                 reject(data)
             } else if (data.code === 403) {
                 ElMessage({

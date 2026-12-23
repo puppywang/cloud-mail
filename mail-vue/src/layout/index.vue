@@ -11,6 +11,15 @@
     ></div>
     <el-container class="main-container">
       <el-main>
+        <div v-if="userStore.user.impersonating" class="sudo-banner">
+          <div class="sudo-banner-text">
+            <Icon icon="material-symbols:warning-outline-rounded" width="18" height="18" class="sudo-banner-icon" />
+            <span>{{ $t('sudoBannerText', { email: userStore.user.email, admin: userStore.user.impersonatorEmail }) }}</span>
+          </div>
+          <el-button size="small" type="warning" @click="exitSudo">
+            {{ $t('exitSudo') }}
+          </el-button>
+        </div>
         <el-header>
             <Header />
         </el-header>
@@ -27,9 +36,13 @@ import Header from '@/layout/header/index.vue'
 import Main from '@/layout/main/index.vue'
 import { ref, onMounted, onBeforeUnmount } from 'vue'
 import {useUiStore} from "@/store/ui.js";
+import {useUserStore} from "@/store/user.js";
+import {exitSudo} from "@/utils/sudo.js";
+import {Icon} from "@iconify/vue";
 import writer from '@/layout/write/index.vue'
 
 const uiStore = useUiStore();
+const userStore = useUserStore();
 const writerRef = ref({})
 const isMobile = ref(window.innerWidth < 1025)
 const handleResize = () => {
@@ -98,9 +111,41 @@ onBeforeUnmount(() => {
 
 .el-main {
   padding: 0;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden;
+}
+
+.sudo-banner {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 16px;
+  background: var(--el-color-warning-light-9);
+  border-bottom: 1px solid var(--el-color-warning-light-5);
+  color: var(--el-color-warning-dark-2);
+  font-size: 13px;
+  line-height: 1.4;
+
+  .sudo-banner-text {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+    word-break: break-word;
+  }
+
+  .sudo-banner-icon {
+    flex-shrink: 0;
+  }
 }
 
 .el-header {
+  flex-shrink: 0;
+  height: 60px;
   background: var(--el-bg-color);
   border-bottom: solid 1px var(--el-border-color);
   padding: 0 0 0 0;

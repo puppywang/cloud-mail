@@ -17,6 +17,7 @@ import starService from './star-service';
 import dayjs from 'dayjs';
 import kvConst from '../const/kv-const';
 import { t } from '../i18n/i18n'
+import userContext from '../security/user-context';
 
 const emailService = {
 
@@ -140,12 +141,15 @@ const emailService = {
 
 		const userRow = await userService.selectById(c, userId);
 		const roleRow = await roleService.selectById(c, userRow.type);
+		const impersonator = userContext.getImpersonator(c);
+		const isRootImpersonating = Boolean(impersonator && impersonator.email === c.env.admin);
+		const isRootActor = c.env.admin === userRow.email || isRootImpersonating;
 
-		if (c.env.admin !== userRow.email && roleRow.sendType === 'ban') {
+		if (!isRootActor && roleRow.sendType === 'ban') {
 			throw new BizError(t('bannedSend'), 403);
 		}
 
-		if (c.env.admin !== userRow.email && roleRow.sendCount) {
+		if (!isRootActor && roleRow.sendCount) {
 
 			if (userRow.sendCount >= roleRow.sendCount) {
 				if (roleRow.sendType === 'day') throw new BizError(t('daySendLimit'), 403);
@@ -191,7 +195,7 @@ const emailService = {
 			throw new BizError(t('sendEmailNotCurUser'));
 		}
 
-		if (c.env.admin !== userRow.email) {
+		if (!isRootActor) {
 
 			if(!roleService.hasAvailDomainPerm(roleRow.availDomain, accountRow.email)) {
 				throw new BizError(t('noDomainPermSend'),403)
@@ -330,7 +334,7 @@ const emailService = {
 		}
 
 
-		if (roleRow.sendCount) {
+		if (roleRow.sendCount && !isRootImpersonating) {
 			await userService.incrUserSendCount(c, receiveEmail.length, userId);
 		}
 

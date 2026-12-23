@@ -290,7 +290,11 @@ const en = {
     to: 'To',
     clear: 'Clear',
     include: 'Include',
-    delAllEmailConfirm: 'Do you really want to delete it?'
+    delAllEmailConfirm: 'Do you really want to delete it?',
+    sudoLogin: 'Sudo Mailbox',
+    sudoBannerText: 'Sudo Mode: Acting as {email} (Admin: {admin})',
+    exitSudo: 'Exit Sudo',
+    sudoModeTag: 'Sudo Mode'
 }
 
 export default en

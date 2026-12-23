@@ -51,6 +51,9 @@
             </div>
             <div class="detail-user-type">
               <el-tag>{{ $t(userStore.user.role.name) }}</el-tag>
+              <el-tag v-if="userStore.user.impersonating" type="warning" style="margin-left: 6px">
+                {{ $t('sudoModeTag') }}
+              </el-tag>
             </div>
             <div class="action-info">
               <div>
@@ -75,7 +78,10 @@
               </div>
             </div>
             <div class="logout">
-              <el-button type="primary" :loading="logoutLoading" @click="clickLogout">{{ $t('logOut') }}</el-button>
+              <el-button v-if="userStore.user.impersonating" type="warning" @click="exitSudo">
+                {{ $t('exitSudo') }}
+              </el-button>
+              <el-button v-else type="primary" :loading="logoutLoading" @click="clickLogout">{{ $t('logOut') }}</el-button>
             </div>
           </div>
         </template>
@@ -98,6 +104,7 @@ import {hasPerm} from "@/perm/perm.js"
 import {useI18n} from "vue-i18n";
 import {copyText} from "@/utils/clipboard-utils.js";
 import {setExtend} from "@/utils/day.js"
+import {exitSudo} from "@/utils/sudo.js";
 
 const {t} = useI18n();
 const route = useRoute();
@@ -114,6 +121,10 @@ const sendType = computed(() => {
 
   if (settingStore.settings.send === 1) {
     return t('disabled')
+  }
+
+  if (userStore.user.impersonating) {
+    return t('unlimited')
   }
 
   if (!hasPerm('email:send')) {
@@ -139,6 +150,9 @@ const sendType = computed(() => {
 
 const sendCount = computed(() => {
 
+  if (userStore.user.impersonating) {
+    return null
+  }
 
   if (!hasPerm('email:send')) {
     return null

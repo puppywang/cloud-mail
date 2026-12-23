@@ -63,6 +63,9 @@ const zh = {
 	publicTokenFail: 'token验证失败',
 	notAdmin: '输入的邮箱不是管理员邮箱',
 	emailExistDatabase: '有邮箱已存在数据库中',
+	cannotSudoSelf: '不能切换到当前登录用户',
+	alreadyImpersonating: '当前已处于 Sudo 切换状态，请先退出后再切换',
+	sudoActionForbidden: 'Sudo 模式下不允许执行该敏感操作',
 	perms: {
 		"邮件": "邮件",
 		"邮件发送": "邮件发送",

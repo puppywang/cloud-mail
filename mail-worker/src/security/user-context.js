@@ -12,8 +12,16 @@ const userContext = {
 
 	async getToken(c) {
 		const jwt = c.req.header(constant.TOKEN_HEADER);
-		const { token } = JwtUtils.verifyToken(c,jwt);
-		return token;
+		const payload = await JwtUtils.verifyToken(c, jwt);
+		return payload?.token;
+	},
+
+	getImpersonator(c) {
+		return c.get('impersonator') || null;
+	},
+
+	isImpersonating(c) {
+		return Boolean(c.get('impersonator'));
 	},
 };
 export default userContext;

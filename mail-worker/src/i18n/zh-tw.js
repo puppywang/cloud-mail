@@ -63,6 +63,9 @@ const zhTW = {
 	publicTokenFail: 'Token 驗證失敗',
 	notAdmin: '輸入的郵件不是管理員郵件',
 	emailExistDatabase: '郵件已存在於資料庫',
+	cannotSudoSelf: '無法切換至目前登入用戶',
+	alreadyImpersonating: '目前已處於 Sudo 切換狀態，請先退出後再切換',
+	sudoActionForbidden: 'Sudo 模式下不允許執行此敏感操作',
 	perms: {
 		"邮件": "郵件",
 		"邮件发送": "發送郵件",

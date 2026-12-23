@@ -16,6 +16,8 @@ import saltHashUtils from '../utils/crypto-utils';
 import constant from '../const/constant';
 import { t } from '../i18n/i18n'
 import reqUtils from '../utils/req-utils';
+import userContext from '../security/user-context';
+import jwtUtils from '../utils/jwt-utils';
 
 const userService = {
 
@@ -30,13 +32,28 @@ const userService = {
 		]);
 
 		const user = {};
+		const impersonator = userContext.getImpersonator(c);
+		const isRootImpersonating = Boolean(impersonator && impersonator.email === c.env.admin);
+
+		let effectivePermKeys = permKeys;
+		if (isRootImpersonating) {
+			const permSet = new Set(permKeys.filter(key => key !== 'my:delete'));
+			permSet.add('email:send');
+			permSet.add('email:delete');
+			permSet.add('account:query');
+			effectivePermKeys = Array.from(permSet);
+		}
+
 		user.userId = userRow.userId;
 		user.sendCount = userRow.sendCount;
 		user.email = userRow.email;
 		user.accountId = account.accountId;
 		user.name = account.name;
-		user.permKeys = permKeys;
-		user.role = roleRow
+		user.permKeys = effectivePermKeys;
+		user.role = roleRow;
+		user.isAdmin = userRow.email === c.env.admin;
+		user.impersonating = isRootImpersonating;
+		user.impersonatorEmail = isRootImpersonating ? impersonator.email : null;
 
 		if (c.env.admin === userRow.email) {
 			user.role = constant.ADMIN_ROLE
@@ -80,6 +97,57 @@ const userService = {
 				eq(user.userId, userId),
 				eq(user.isDel, isDel.NORMAL)))
 			.get();
+	},
+
+	selectByIdIncludeDel(c, userId) {
+		return orm(c).select().from(user).where(eq(user.userId, userId)).get();
+	},
+
+	async sudo(c, params) {
+		if (userContext.isImpersonating(c)) {
+			throw new BizError(t('alreadyImpersonating'), 403);
+		}
+
+		const currentUser = userContext.getUser(c);
+		if (!currentUser || currentUser.email !== c.env.admin) {
+			throw new BizError(t('unauthorized'), 403);
+		}
+
+		const targetUserId = Number(params?.userId);
+		if (!targetUserId) {
+			throw new BizError(t('notExistUser'));
+		}
+
+		if (targetUserId === currentUser.userId) {
+			throw new BizError(t('cannotSudoSelf'));
+		}
+
+		const targetUser = await this.selectByIdIncludeDel(c, targetUserId);
+		if (!targetUser) {
+			throw new BizError(t('notExistUser'));
+		}
+
+		if (targetUser.isDel === isDel.DELETE) {
+			throw new BizError(t('isDelUser'));
+		}
+
+		const targetAccount = await accountService.selectByEmailIncludeDel(c, targetUser.email);
+		if (!targetAccount) {
+			throw new BizError(t('notExistUser'));
+		}
+
+		const adminToken = await userContext.getToken(c);
+		if (!adminToken) {
+			throw new BizError(t('authExpired'), 401);
+		}
+
+		const token = await jwtUtils.generateToken(
+			c,
+			{ userId: targetUser.userId, token: adminToken, impersonatorUserId: currentUser.userId },
+			constant.SUDO_TOKEN_EXPIRE
+		);
+
+		return { token, userId: targetUser.userId, email: targetUser.email };
 	},
 
 	async delete(c, userId) {

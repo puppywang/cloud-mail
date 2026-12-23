@@ -290,7 +290,11 @@ const zh = {
     to: '至',
     clear: '清除',
     include: '包含',
-    delAllEmailConfirm: '确定要删除吗？'
+    delAllEmailConfirm: '确定要删除吗？',
+    sudoLogin: 'Sudo 进入邮箱',
+    sudoBannerText: 'Sudo 模式：正在以 {email} 身份操作（管理员：{admin}）',
+    exitSudo: '退出 Sudo',
+    sudoModeTag: 'Sudo 模式'
 
 }
 export default zh

@@ -147,7 +147,8 @@ const handleResize = () => {
 .main-box-show {
   display: grid;
   grid-template-columns: 260px  1fr;
-  height: calc(100% - 60px);
+  flex: 1;
+  min-height: 0;
   @media (max-width: 1200px) {
     grid-template-columns: 250px  1fr;
   }
@@ -159,7 +160,8 @@ const handleResize = () => {
 .main-box-hide {
   display: grid;
   grid-template-columns: 1fr;
-  height: calc(100% - 60px);
+  flex: 1;
+  min-height: 0;
 }
 
 

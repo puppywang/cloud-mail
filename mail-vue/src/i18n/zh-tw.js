@@ -290,6 +290,10 @@ const zhTW = {
     to: '至',
     clear: '清除',
     include: '包含',
-    delAllEmailConfirm: '您確定要刪除嗎？'
+    delAllEmailConfirm: '您確定要刪除嗎？',
+    sudoLogin: 'Sudo 進入信箱',
+    sudoBannerText: 'Sudo 模式：正在以 {email} 身分操作（管理員：{admin}）',
+    exitSudo: '退出 Sudo',
+    sudoModeTag: 'Sudo 模式'
 }
 export default zhTW
